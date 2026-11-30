@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_22_103328) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_163221) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -155,6 +155,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_22_103328) do
     t.bigint "user_id", null: false
     t.bigint "public_uid"
     t.bigint "album_id"
+    t.boolean "has_lyrics", default: false, null: false
+    t.boolean "lyrics_synced", default: true, null: false
+    t.jsonb "lyrics_data", default: [], null: false
     t.index ["album_id"], name: "index_tracks_on_album_id"
     t.index ["public_uid"], name: "index_tracks_on_public_uid", unique: true
     t.index ["user_id"], name: "index_tracks_on_user_id"

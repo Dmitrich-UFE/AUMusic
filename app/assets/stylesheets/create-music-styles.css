@@ -320,9 +320,13 @@ body {
     width: 100%;
   }
 
+  .lyrics-section {
+    order: 4
+  }
+
   .visibility-section
   {
-    order: 4
+    order: 5
   }
 
 
@@ -719,3 +723,495 @@ body {
     width: 100%;
   }
 }
+
+
+
+/* --- СЕКЦИЯ ТЕКСТА ПЕСНИ НА СТРАНИЦЕ ЗАГРУЗКИ --- */
+.lyrics-section {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 35px;
+}
+
+.lyrics-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.lyrics-toggle-label {
+  font-family: 'Merriweather', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+/* Тумблер Да/Нет (фото 1, 2) */
+.au-pill-switch {
+  position: relative;
+  width: 240px;
+  height: 46px;
+  background-color: #203040;
+  border: none;
+  border-radius: 23px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.au-pill-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background-color: #EA5455;
+  border-radius: 23px;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease;
+}
+
+.au-pill-switch.on .au-pill-thumb {
+  transform: translateX(100%);
+}
+
+/* Кнопка редактирования текста */
+.btn-edit-lyrics {
+  width: 100%;
+  height: 54px;
+  border-radius: 27px;
+  border: none;
+  background-color: #EA5455;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-edit-lyrics:disabled {
+  background-color: #203040;
+  color: #808080;
+  cursor: not-allowed;
+}
+
+/* --- ОКНО РЕДАКТОРА ТЕКСТА И ПРЕДПРОСМОТРА (ФОТО 3, 5, 6) --- */
+.lyrics-modal-window {
+  max-width: 760px;
+  height: 620px;
+  max-height: 90vh;
+  padding: 28px 34px;
+  border: none;
+  overflow: hidden; /* Окно в целом не прокручивается */
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+}
+
+.lyrics-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+.lyrics-modal-title {
+  font-family: 'Merriweather', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #F07B3F;
+  margin: 0;
+}
+
+.lyrics-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.lyrics-icon-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lyrics-icon-btn img {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+.lyrics-editor-subtitle {
+  font-family: 'Merriweather', serif;
+  font-size: 13px;
+  color: #FFD460;
+  line-height: 1.4;
+  margin: 0 0 18px 0;
+  flex-shrink: 0;
+}
+
+/* Прокручивается только область со строчками */
+.lyrics-lines-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 6px;
+  margin-bottom: 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #203040 transparent;
+}
+
+.lyrics-lines-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Контейнер строки со свайп-удалением */
+.lyric-swipe-wrapper {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #203040;
+  user-select: none;
+}
+
+.lyric-swipe-bg {
+  position: absolute;
+  inset: 0;
+  background-color: #EA5455;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  pointer-events: none;
+}
+
+.lyric-swipe-bg img {
+  height: 28px;
+  width: auto;
+}
+
+.lyric-row-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #203040;
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.lyric-row-card.swiping {
+  transition: none;
+  cursor: grabbing;
+}
+
+.lyric-time-input {
+  width: 76px;
+  height: 36px;
+  background-color: #2D4059;
+  border: none;
+  border-radius: 10px;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.lyric-text-edit {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  padding: 4px 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.btn-add-lyric-line {
+  width: 100%;
+  height: 48px;
+  border-radius: 24px;
+  border: none;
+  background-color: #EA5455;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-add-lyric-line:hover {
+  opacity: 0.92;
+}
+
+/* Фиксированный подвал плеера в редакторе и предпросмотре */
+.lyrics-footer-player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+  flex-shrink: 0;
+}
+
+.btn-delete-lyric-line {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-delete-lyric-line:hover {
+  transform: scale(1.1);
+  opacity: 0.85;
+}
+
+.btn-delete-lyric-line img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.lyrics-play-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.lyrics-play-btn img {
+  width: 32px !important;
+  height: 32px !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+
+.lyrics-time-txt {
+  font-family: 'Merriweather', serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF;
+  min-width: 42px;
+  text-align: center;
+}
+
+.lyrics-timeline-bar {
+  flex: 1;
+  height: 6px;
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  position: relative;
+  cursor: pointer;
+}
+
+.lyrics-timeline-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%;
+  background-color: #FFFFFF;
+  border-radius: 3px;
+}
+
+.lyrics-timeline-pin {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 14px;
+  height: 14px;
+  background-color: #EA5455;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* --- ОКНО НАСТРОЕК ТЕКСТА (ФОТО 4) --- */
+#lyrics-settings-modal {
+  z-index: 1100;
+}
+
+.lyrics-settings-window {
+  max-width: 340px;
+  padding: 22px 26px 26px 26px;
+  border: 2px solid #203040;
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.lyrics-settings-top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+
+.lyrics-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.lyrics-settings-label {
+  font-family: 'Merriweather', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+
+.au-square-switch {
+  position: relative;
+  width: 68px;
+  height: 44px;
+  background-color: #203040;
+  border: none;
+  border-radius: 12px;
+  padding: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.au-square-thumb {
+  display: block;
+  width: 32px;
+  height: 36px;
+  background-color: #808080;
+  border-radius: 8px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.au-square-switch.on .au-square-thumb {
+  transform: translateX(28px);
+  background-color: #EA5455;
+}
+
+.btn-open-preview {
+  width: 100%;
+  height: 46px;
+  background-color: #EA5455;
+  border: none;
+  border-radius: 14px;
+  color: #FFFFFF;
+  font-family: 'Merriweather', serif;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* --- ПРЕДПРОСМОТР ТЕКСТА (ФОТО 5 И 6) --- */
+#lyrics-preview-modal {
+  z-index: 1200;
+}
+
+.lyrics-preview-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 10px;
+  margin-bottom: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #203040 transparent;
+}
+
+.lyrics-preview-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding: 200px 0; /* Позволяет первой и последней строкам вставать ровно по центру высоты */
+}
+
+/* Режим 1: Синхронизация включена (фото 5) */
+/* Ширина задана с запасом под масштаб scale(1.12), чтобы при увеличении слова не переносились на другую строку */
+.preview-line-item.synced-mode {
+  width: 84%;
+  font-family: 'Merriweather', serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #808080;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: color 0.2s ease, transform 0.2s ease;
+  word-break: break-word;
+}
+
+.preview-line-item.synced-mode.active {
+  color: #FFFFFF;
+  transform: scale(1.12); /* Визуальное увеличение без изменения ширины контейнера -> переносы строк не меняются */
+}
+
+/* Режим 2: Синхронизация выключена (фото 6 — весь текст одинаковый) */
+.preview-line-item.plain-mode {
+  width: 90%;
+  font-family: 'Merriweather', serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #FFFFFF;
+  word-break: break-word;
+}
+
+
+.preview-line-item.synced-mode {
+  width: 84%;
+  font-family: 'Merriweather', serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #808080;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: color 0.2s ease, transform 0.2s ease;
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.preview-line-item.synced-mode:hover {
+  color: #b5b5b5;
+}
+

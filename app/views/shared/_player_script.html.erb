@@ -74,6 +74,7 @@
   window.startAudioPlayback = function(trackData, playlistArray = []) {
 
     closeCommentsPanel();
+    closeLyricsPanel();
 
     state.hasActiveTrack = true;
     state.currentTrack = trackData;
@@ -127,6 +128,10 @@
 
         trackData.likes_count = stats.likes_count;
         trackData.user_reaction = stats.user_reaction;
+
+        trackData.has_lyrics = Boolean(stats.has_lyrics);
+        trackData.lyrics_synced = Boolean(stats.lyrics_synced);
+        trackData.lyrics_data = Array.isArray(stats.lyrics_data) ? stats.lyrics_data : [];
 
         if (maxLikeCount) maxLikeCount.innerText = stats.likes_count;
         updateReactionIcons(stats.user_reaction);
@@ -437,6 +442,68 @@
 
 
 
+            // Открыть меню опций (троеточие)
+      if (e.target.closest("#max-options-btn")) {
+        e.preventDefault();
+        const track = state.playlist[state.currentIndex];
+        const openLyricsBtn = document.getElementById("btn-open-track-lyrics");
+        const optionsModal = document.getElementById("max-options-modal");
+
+        if (openLyricsBtn) {
+          const hasLyrics = Boolean(track && track.has_lyrics && track.lyrics_data && track.lyrics_data.length > 0);
+          openLyricsBtn.disabled = !hasLyrics;
+        }
+        if (optionsModal) optionsModal.classList.remove("d-none");
+        return;
+      }
+
+      // Закрыть меню опций
+      if (e.target.closest("#btn-close-options-modal")) {
+        e.preventDefault();
+        const optionsModal = document.getElementById("max-options-modal");
+        if (optionsModal) optionsModal.classList.add("d-none");
+        return;
+      }
+
+      // Перейти к тексту песни из меню опций
+      if (e.target.closest("#btn-open-track-lyrics")) {
+        e.preventDefault();
+        const btn = e.target.closest("#btn-open-track-lyrics");
+        if (btn.disabled) return;
+        const optionsModal = document.getElementById("max-options-modal");
+        if (optionsModal) optionsModal.classList.add("d-none");
+        openLyricsPanel();
+        return;
+      }
+
+      // Закрыть раздел текста песни ("Назад")
+      if (e.target.closest("#btn-close-lyrics")) {
+        e.preventDefault();
+        closeLyricsPanel();
+        return;
+      }
+
+      // Вкладка "Без синка"
+      if (e.target.closest("#btn-lyrics-unsynced")) {
+        e.preventDefault();
+        setPlayerLyricsSyncMode(false);
+        return;
+      }
+
+      // Вкладка "С синком"
+      if (e.target.closest("#btn-lyrics-synced")) {
+        e.preventDefault();
+        const btn = e.target.closest("#btn-lyrics-synced");
+        if (btn.disabled) return;
+        setPlayerLyricsSyncMode(true);
+        return;
+      }
+
+
+
+
+
+
 
     });
 }
@@ -471,6 +538,8 @@ const minCur = document.getElementById("time-current");
 const maxCur = document.getElementById("max-time-current");
 if (minCur) minCur.innerText = formatTime(audio.currentTime);
 if (maxCur) maxCur.innerText = formatTime(audio.currentTime);
+
+updatePlayerLyricsHighlight(audio.currentTime);
 });
 audio.addEventListener("loadedmetadata", () => {
 const durationText = formatTime(audio.duration);
@@ -972,5 +1041,155 @@ e.preventDefault();
 submitNewComment();
 }
 });
+
+
+  // --- МОДУЛЬ РАЗДЕЛА ТЕКСТА ПЕСНИ В ПЛЕЕРЕ ---
+  let playerLyricsSyncActive = false;
+  let lastPlayerLyricIdx = -1;
+
+  function openLyricsPanel() {
+    const track = state.playlist[state.currentIndex];
+    if (!track || !track.has_lyrics) return;
+
+    const infoBox = document.getElementById("max-track-details-view");
+    const commentsPanel = document.getElementById("max-comments-view");
+    const lyricsPanel = document.getElementById("max-lyrics-view");
+    const leftCol = document.getElementById("max-left-column");
+    const controlsRow = document.getElementById("max-controls-row");
+    const syncedTab = document.getElementById("btn-lyrics-synced");
+
+    if (leftCol && controlsRow) leftCol.appendChild(controlsRow);
+
+    if (infoBox) {
+      infoBox.classList.add("d-none");
+      infoBox.style.setProperty("display", "none", "important");
+    }
+    if (commentsPanel) {
+      commentsPanel.classList.add("d-none");
+      commentsPanel.style.setProperty("display", "none", "important");
+    }
+    if (lyricsPanel) {
+      lyricsPanel.classList.remove("d-none");
+      lyricsPanel.style.setProperty("display", "flex", "important");
+    }
+
+    // Доступность вкладки "С синком" зависит от настройки автора
+    if (syncedTab) {
+      syncedTab.disabled = !track.lyrics_synced;
+    }
+
+    // По умолчанию включаем режим "С синком", если автор его разрешил, иначе "Без синка"
+    setPlayerLyricsSyncMode(Boolean(track.lyrics_synced));
+  }
+
+  function closeLyricsPanel() {
+    const infoBox = document.getElementById("max-track-details-view");
+    const lyricsPanel = document.getElementById("max-lyrics-view");
+    const controlsRow = document.getElementById("max-controls-row");
+
+    if (infoBox && controlsRow) infoBox.appendChild(controlsRow);
+
+    if (lyricsPanel) {
+      lyricsPanel.classList.add("d-none");
+      lyricsPanel.style.setProperty("display", "none", "important");
+    }
+    if (infoBox) {
+      infoBox.classList.remove("d-none");
+      infoBox.style.removeProperty("display");
+    }
+  }
+
+  function setPlayerLyricsSyncMode(isSynced) {
+    const track = state.playlist[state.currentIndex];
+    if (!track) return;
+
+    playerLyricsSyncActive = isSynced && Boolean(track.lyrics_synced);
+    lastPlayerLyricIdx = -1;
+
+    const unsyncedTab = document.getElementById("btn-lyrics-unsynced");
+    const syncedTab = document.getElementById("btn-lyrics-synced");
+
+    if (unsyncedTab) unsyncedTab.classList.toggle("active", !playerLyricsSyncActive);
+    if (syncedTab) syncedTab.classList.toggle("active", playerLyricsSyncActive);
+
+    renderPlayerLyricsList();
+
+    const audio = document.getElementById("audio-core");
+    if (audio && playerLyricsSyncActive) {
+      updatePlayerLyricsHighlight(audio.currentTime || 0, true);
+    }
+  }
+
+  function renderPlayerLyricsList() {
+    const track = state.playlist[state.currentIndex];
+    const listEl = document.getElementById("player-lyrics-list");
+    if (!track || !listEl) return;
+
+    listEl.innerHTML = "";
+    const lines = [...(track.lyrics_data || [])].sort((a, b) => Number(a.time) - Number(b.time));
+
+    lines.forEach((line, idx) => {
+      const div = document.createElement("div");
+      div.className = "player-lyric-line " + (playerLyricsSyncActive ? "synced-mode" : "plain-mode");
+      div.dataset.time = line.time;
+      div.dataset.index = idx;
+      div.innerText = line.text;
+
+      if (playerLyricsSyncActive) {
+        div.addEventListener("click", () => {
+          const audio = document.getElementById("audio-core");
+          if (!audio) return;
+          const targetTime = parseFloat(div.dataset.time) || 0;
+          if (audio.duration && targetTime > audio.duration) return;
+
+          const wasPlaying = !audio.paused;
+          audio.currentTime = targetTime;
+          updatePlayerLyricsHighlight(targetTime, true);
+
+          if (wasPlaying) {
+            audio.play().catch(err => console.error(err));
+          }
+        });
+      }
+
+      listEl.appendChild(div);
+    });
+  }
+
+  function updatePlayerLyricsHighlight(currentSec, forceCenter = false) {
+    const lyricsPanel = document.getElementById("max-lyrics-view");
+    if (!playerLyricsSyncActive || !lyricsPanel || lyricsPanel.classList.contains("d-none")) return;
+
+    const listEl = document.getElementById("player-lyrics-list");
+    if (!listEl) return;
+
+    const items = listEl.querySelectorAll(".player-lyric-line");
+    if (items.length === 0) return;
+
+    let activeIdx = -1;
+    items.forEach((item, idx) => {
+      if (currentSec >= parseFloat(item.dataset.time)) {
+        activeIdx = idx;
+      }
+    });
+
+    items.forEach((item, idx) => {
+      item.classList.toggle("active", idx === activeIdx);
+    });
+
+    if (activeIdx !== -1 && (activeIdx !== lastPlayerLyricIdx || forceCenter)) {
+      lastPlayerLyricIdx = activeIdx;
+      const activeItem = items[activeIdx];
+      if (activeItem) {
+        activeItem.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+
+
+
+
+
+
 })();
 </script>

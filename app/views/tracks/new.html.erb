@@ -63,6 +63,29 @@
         <button type="button" class="btn btn-add-author" id="open-search-modal-btn">Добавить автора</button>
       </div>
 
+
+      <!-- НОВЫЙ ПОДРАЗДЕЛ: ТЕКСТ ПЕСНИ -->
+      <div class="lyrics-section">
+        <h3 class="section-title">Текст песни</h3>
+        
+        <%= form.hidden_field :has_lyrics, value: "false", id: "track-has-lyrics-input" %>
+        <%= form.hidden_field :lyrics_synced, value: "true", id: "track-lyrics-synced-input" %>
+        <%= form.hidden_field :lyrics_data_json, value: "[]", id: "track-lyrics-data-input" %>
+
+        <div class="lyrics-toggle-row">
+          <span class="lyrics-toggle-label">Включён</span>
+          <button type="button" class="au-pill-switch off" id="lyrics-enabled-switch" aria-pressed="false">
+            <span class="au-pill-thumb" id="lyrics-switch-thumb">Нет</span>
+          </button>
+        </div>
+
+        <button type="button" class="btn-edit-lyrics" id="open-lyrics-editor-btn" disabled>
+          Сначала загрузите трек
+        </button>
+      </div>
+
+
+
       <!-- НОВЫЙ ПОДРАЗДЕЛ: ВИДИМОСТЬ -->
       <div class="visibility-section">
         <h3 class="section-title">Видимость</h3>
@@ -141,6 +164,111 @@
     </div>
   </div>
 </div>
+
+
+
+
+<!-- ======================================================= -->
+<!-- 1. ОКНО РЕДАКТОРА ТЕКСТА ПЕСНИ -->
+<!-- ======================================================= -->
+<div class="modal-overlay d-none" id="lyrics-editor-modal">
+  <div class="modal-window lyrics-modal-window"
+       data-play-icon="<%= asset_path('play_icon.png') %>"
+       data-pause-icon="<%= asset_path('pause_icon.png') %>"
+       data-trash-icon="<%= asset_path('trashcan-icon.png') %>">
+
+    <!-- Фиксированная шапка -->
+    <div class="lyrics-modal-header">
+      <h2 class="lyrics-modal-title">Редактор текста</h2>
+      <div class="lyrics-header-actions">
+        <button type="button" class="lyrics-icon-btn" id="open-lyrics-settings-btn" title="Настройки">
+          <%= image_tag "point3_icon.png", alt: "Настройки" %>
+        </button>
+        <button type="button" class="lyrics-icon-btn" id="close-lyrics-editor-btn" title="Закрыть">
+          <%= image_tag "x-icon.png", alt: "Закрыть" %>
+        </button>
+      </div>
+    </div>
+
+    <p class="lyrics-editor-subtitle">
+      Добавляйте строчки через кнопку. В левой части строчки - временная метка. Слушайте трек в плеере ниже и синхронизируйте слова с музыкой.
+    </p>
+
+    <!-- Прокручиваемая область со строчками и кнопкой добавления -->
+    <div class="lyrics-lines-scroll" id="lyrics-lines-scroll">
+      <div class="lyrics-lines-list" id="lyrics-lines-list"></div>
+      <button type="button" class="btn-add-lyric-line" id="btn-add-lyric-line">Добавить строчку</button>
+    </div>
+
+    <!-- Фиксированный подвал: мини-плеер редактора -->
+    <div class="lyrics-footer-player">
+      <button type="button" class="lyrics-play-btn" id="editor-play-btn">
+        <%= image_tag "play_icon.png", alt: "Play", id: "editor-play-icon" %>
+      </button>
+      <span class="lyrics-time-txt" id="editor-time-current">0.0</span>
+      <div class="lyrics-timeline-bar" id="editor-timeline">
+        <div class="lyrics-timeline-fill" id="editor-timeline-fill"></div>
+        <div class="lyrics-timeline-pin" id="editor-timeline-pin"></div>
+      </div>
+      <span class="lyrics-time-txt" id="editor-time-duration">0.0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- 2. ОКНО НАСТРОЕК ТЕКСТА (ПОВЕРХ РЕДАКТОРА) -->
+<!-- ======================================================= -->
+<div class="modal-overlay d-none" id="lyrics-settings-modal">
+  <div class="modal-window lyrics-settings-window">
+    <div class="lyrics-settings-top">
+      <button type="button" class="lyrics-icon-btn" id="close-lyrics-settings-btn">
+        <%= image_tag "x-icon.png", alt: "Закрыть" %>
+      </button>
+    </div>
+
+    <div class="lyrics-settings-row">
+      <span class="lyrics-settings-label">Синк текста с<br>музыкой</span>
+      <button type="button" class="au-square-switch on" id="lyrics-sync-switch" aria-pressed="true">
+        <span class="au-square-thumb"></span>
+      </button>
+    </div>
+
+    <button type="button" class="btn-open-preview" id="open-lyrics-preview-btn">Препросмотр</button>
+  </div>
+</div>
+
+<!-- ======================================================= -->
+<!-- 3. ОКНО ПРЕДПРОСМОТРА ТЕКСТА -->
+<!-- ======================================================= -->
+<div class="modal-overlay d-none" id="lyrics-preview-modal">
+  <div class="modal-window lyrics-modal-window">
+    <div class="lyrics-modal-header">
+      <h2 class="lyrics-modal-title">Препросмотр</h2>
+      <button type="button" class="lyrics-icon-btn" id="close-lyrics-preview-btn" title="Закрыть">
+        <%= image_tag "x-icon.png", alt: "Закрыть" %>
+      </button>
+    </div>
+
+    <div class="lyrics-preview-scroll" id="lyrics-preview-scroll">
+      <div class="lyrics-preview-list" id="lyrics-preview-list"></div>
+    </div>
+
+    <div class="lyrics-footer-player">
+      <button type="button" class="lyrics-play-btn" id="preview-play-btn">
+        <%= image_tag "play_icon.png", alt: "Play", id: "preview-play-icon" %>
+      </button>
+      <span class="lyrics-time-txt" id="preview-time-current">0.0</span>
+      <div class="lyrics-timeline-bar" id="preview-timeline">
+        <div class="lyrics-timeline-fill" id="preview-timeline-fill"></div>
+        <div class="lyrics-timeline-pin" id="preview-timeline-pin"></div>
+      </div>
+      <span class="lyrics-time-txt" id="preview-time-duration">0.0</span>
+    </div>
+  </div>
+</div>
+
+<audio id="lyrics-studio-audio" preload="metadata"></audio>
+
 
 
 
@@ -504,14 +632,22 @@ document.addEventListener("turbo:load", () => {
   });
 
   // Перехват отправки формы для показа предупреждения при публичном доступе
-  if (musicForm) {
+    if (musicForm) {
     musicForm.addEventListener("submit", (e) => {
+      // 2. Удаляем строчки, временная метка которых больше длительности загруженного трека
+      if (studioAudio && studioAudio.duration && !isNaN(studioAudio.duration)) {
+        const maxDuration = studioAudio.duration;
+        lyricsLines = lyricsLines.filter(line => Number(line.time) <= maxDuration);
+        serializeLyricsToForm();
+      }
+
       if (visibilityInput.value === "public" && !isPublicConfirmed) {
-        e.preventDefault(); // Останавливаем немедленную отправку
+        e.preventDefault();
         confirmModal.classList.remove("d-none");
       }
     });
   }
+
 
   // Отказ от публикации в окне предупреждения
   if (confirmNoBtn) {
@@ -528,6 +664,379 @@ document.addEventListener("turbo:load", () => {
       musicForm.requestSubmit(); // Отправляем форму на сервер
     });
   }
+
+
+
+
+    // =========================================================================
+  // ЛОГИКА РЕДАКТОРА ТЕКСТА ПЕСНИ, СВАЙП-УДАЛЕНИЯ, НАСТРОЕК И ПРЕДПРОСМОТРА
+  // =========================================================================
+  const lyricsSwitch = document.getElementById("lyrics-enabled-switch");
+  const lyricsThumb = document.getElementById("lyrics-switch-thumb");
+  const editLyricsBtn = document.getElementById("open-lyrics-editor-btn");
+  const hasLyricsInput = document.getElementById("track-has-lyrics-input");
+  const lyricsSyncedInput = document.getElementById("track-lyrics-synced-input");
+  const lyricsDataInput = document.getElementById("track-lyrics-data-input");
+
+  const editorModal = document.getElementById("lyrics-editor-modal");
+  const settingsModal = document.getElementById("lyrics-settings-modal");
+  const previewModal = document.getElementById("lyrics-preview-modal");
+  const linesListEl = document.getElementById("lyrics-lines-list");
+  const studioAudio = document.getElementById("lyrics-studio-audio");
+
+  let isLyricsEnabled = false;
+  let isSyncEnabled = true;
+  let audioObjectUrl = null;
+  let activeAudioMode = null; // "editor" | "preview"
+
+  // Массив строк по умолчанию (как на фото 3)
+  let lyricsLines = [
+    { time: 0.0, text: "текст" }
+  ];
+
+  // Обновление состояния кнопки "Редактировать текст" в зависимости от наличия аудио и тумблера
+  function syncLyricsSectionState() {
+    if (!hasAudio) {
+      editLyricsBtn.disabled = true;
+      editLyricsBtn.innerText = "Сначала загрузите трек";
+      return;
+    }
+
+    editLyricsBtn.innerText = "Редактировать текст";
+    editLyricsBtn.disabled = !isLyricsEnabled;
+  }
+
+  // Переопределяем проверку валидности, чтобы при загрузке аудио сразу разблокировалась кнопка текста
+  const originalCheckFormValidity = checkFormValidity;
+  checkFormValidity = function() {
+    originalCheckFormValidity();
+    syncLyricsSectionState();
+  };
+
+
+  // Тумблер "Включён: Да / Нет"
+  lyricsSwitch.addEventListener("click", () => {
+    isLyricsEnabled = !isLyricsEnabled;
+    hasLyricsInput.value = isLyricsEnabled ? "true" : "false";
+
+    if (isLyricsEnabled) {
+      lyricsSwitch.classList.remove("off");
+      lyricsSwitch.classList.add("on");
+      lyricsThumb.innerText = "Да";
+    } else {
+      lyricsSwitch.classList.remove("on");
+      lyricsSwitch.classList.add("off");
+      lyricsThumb.innerText = "Нет";
+    }
+    syncLyricsSectionState();
+  });
+
+  // Сохранение данных в скрытое поле формы
+  function serializeLyricsToForm() {
+    lyricsDataInput.value = JSON.stringify(lyricsLines);
+  }
+
+  function formatDeciseconds(sec) {
+    return (Math.max(0, Number(sec) || 0)).toFixed(1);
+  }
+
+  function stopStudioAudio() {
+    studioAudio.pause();
+    studioAudio.currentTime = 0;
+    updateStudioPlayIcons(false);
+  }
+
+  
+
+  
+  // Добавление новой строчки (+1 секунда к последней строке, текст "текст")
+  document.getElementById("btn-add-lyric-line").addEventListener("click", () => {
+    const lastTime = lyricsLines.length > 0 ? Number(lyricsLines[lyricsLines.length - 1].time) : -1.0;
+    const nextTime = Math.round((lastTime + 1.0) * 10) / 10;
+    lyricsLines.push({ time: nextTime, text: "текст" });
+    serializeLyricsToForm();
+    renderLyricsEditorLines();
+
+    const scrollBox = document.getElementById("lyrics-lines-scroll");
+    scrollBox.scrollTop = scrollBox.scrollHeight;
+  });
+
+  // Открытие и закрытие редактора
+  editLyricsBtn.addEventListener("click", () => {
+    if (editLyricsBtn.disabled) return;
+    activeAudioMode = "editor";
+    stopStudioAudio();
+    renderLyricsEditorLines();
+    editorModal.classList.remove("d-none");
+  });
+
+  document.getElementById("close-lyrics-editor-btn").addEventListener("click", () => {
+    stopStudioAudio();
+    editorModal.classList.add("d-none");
+  });
+
+  // Настройки текста (троеточие)
+  document.getElementById("open-lyrics-settings-btn").addEventListener("click", () => {
+    settingsModal.classList.remove("d-none");
+  });
+
+  document.getElementById("close-lyrics-settings-btn").addEventListener("click", () => {
+    settingsModal.classList.add("d-none");
+  });
+
+  const syncSwitchBtn = document.getElementById("lyrics-sync-switch");
+  syncSwitchBtn.addEventListener("click", () => {
+    isSyncEnabled = !isSyncEnabled;
+    lyricsSyncedInput.value = isSyncEnabled ? "true" : "false";
+    syncSwitchBtn.classList.toggle("on", isSyncEnabled);
+  });
+
+  // Предпросмотр текста (фото 5 и 6)
+  const previewListEl = document.getElementById("lyrics-preview-list");
+    const previewScrollEl = document.getElementById("lyrics-preview-scroll");
+  let lastHighlightedIndex = -1;
+
+  function renderPreviewLines() {
+    previewListEl.innerHTML = "";
+    lastHighlightedIndex = -1;
+    const sorted = [...lyricsLines].sort((a, b) => a.time - b.time);
+
+    sorted.forEach((line, idx) => {
+      const div = document.createElement("div");
+      div.className = "preview-line-item " + (isSyncEnabled ? "synced-mode" : "plain-mode");
+      div.dataset.time = line.time;
+      div.dataset.index = idx;
+      div.innerText = line.text;
+
+      // 1. Клик по строчке при включенной синхронизации переводит трек на её временную метку
+      if (isSyncEnabled) {
+        div.addEventListener("click", () => {
+          const targetTime = parseFloat(div.dataset.time) || 0;
+          if (studioAudio.duration && targetTime > studioAudio.duration) return;
+
+          const wasPlaying = !studioAudio.paused;
+          studioAudio.currentTime = targetTime;
+          updatePreviewHighlight(targetTime, true);
+
+          if (wasPlaying) {
+            studioAudio.play().catch(err => console.error(err));
+          }
+        });
+      }
+
+      previewListEl.appendChild(div);
+    });
+  }
+
+    function updatePreviewHighlight(currentSec, forceCenterScroll = false) {
+    if (!isSyncEnabled || activeAudioMode !== "preview") return;
+    const items = previewListEl.querySelectorAll(".preview-line-item");
+    if (items.length === 0) return;
+
+    let activeIdx = -1;
+    items.forEach((item, idx) => {
+      if (currentSec >= parseFloat(item.dataset.time)) {
+        activeIdx = idx;
+      }
+    });
+
+    items.forEach((item, idx) => {
+      item.classList.toggle("active", idx === activeIdx);
+    });
+
+    if (activeIdx !== -1 && (activeIdx !== lastHighlightedIndex || forceCenterScroll)) {
+      lastHighlightedIndex = activeIdx;
+      const activeItem = items[activeIdx];
+
+      if (activeItem) {
+        activeItem.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }
+    }
+  }
+
+
+    
+
+  
+document.getElementById("open-lyrics-preview-btn").addEventListener("click", () => {
+stopStudioAudio(); // При переходе в окно предпросмотра проигрывание прекращается
+settingsModal.classList.add("d-none");
+editorModal.classList.add("d-none");
+activeAudioMode = "preview";
+renderPreviewLines();
+previewModal.classList.remove("d-none");
+});
+document.getElementById("close-lyrics-preview-btn").addEventListener("click", () => {
+stopStudioAudio(); // При закрытии предпросмотра проигрывание прекращается
+previewModal.classList.add("d-none");
+activeAudioMode = "editor";
+editorModal.classList.remove("d-none");
+});
+
+
+
+document.getElementById("editor-play-btn").addEventListener("click", toggleStudioPlayback);
+document.getElementById("preview-play-btn").addEventListener("click", toggleStudioPlayback);
+studioAudio.addEventListener("play", () => updateStudioPlayIcons(true));
+studioAudio.addEventListener("pause", () => updateStudioPlayIcons(false));
+studioAudio.addEventListener("ended", () => updateStudioPlayIcons(false));
+studioAudio.addEventListener("loadedmetadata", () => {
+const dur = formatDeciseconds(studioAudio.duration);
+document.getElementById("editor-time-duration").innerText = dur;
+document.getElementById("preview-time-duration").innerText = dur;
+});
+studioAudio.addEventListener("timeupdate", () => {
+const cur = studioAudio.currentTime || 0;
+const dur = studioAudio.duration || 0;
+const pct = dur > 0 ? (cur / dur) * 100 : 0;
+const formatted = formatDeciseconds(cur);
+document.getElementById("editor-time-current").innerText = formatted;
+document.getElementById("editor-timeline-fill").style.width = pct + "%";
+document.getElementById("editor-timeline-pin").style.left = pct + "%";
+document.getElementById("preview-time-current").innerText = formatted;
+document.getElementById("preview-timeline-fill").style.width = pct + "%";
+document.getElementById("preview-timeline-pin").style.left = pct + "%";
+updatePreviewHighlight(cur);
+});
+function bindTimelineSeek(barId) {
+const bar = document.getElementById(barId);
+bar.addEventListener("click", (e) => {
+if (!studioAudio.duration) return;
+const rect = bar.getBoundingClientRect();
+const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+studioAudio.currentTime = ratio * studioAudio.duration;
+updatePreviewHighlight(studioAudio.currentTime);
+});
+}
+bindTimelineSeek("editor-timeline");
+bindTimelineSeek("preview-timeline");
+
+
+
+
+
+
+
+  // --- ПЕРЕХВАТ ЗАГРУЗКИ АУДИО (ИСПРАВЛЕНО: берем files[0], устраняет GET /tracks/null) ---
+  function loadFileIntoStudioAudio(file) {
+    if (!file) return;
+    if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+    audioObjectUrl = URL.createObjectURL(file);
+    studioAudio.src = audioObjectUrl;
+    studioAudio.load();
+  }
+
+  audioInput.addEventListener("change", () => {
+    if (audioInput.files && audioInput.files[0]) {
+      loadFileIntoStudioAudio(audioInput.files[0]);
+    }
+  });
+
+  audioDropZone.addEventListener("drop", (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      loadFileIntoStudioAudio(e.dataTransfer.files[0]);
+    }
+  });
+
+  // --- СОРТИРОВКА СТРОК ПО ВРЕМЕННОЙ МЕТКЕ (ПО ВОЗРАСТАНИЮ) ---
+  function sortLyricsLines() {
+    lyricsLines.sort((a, b) => Number(a.time) - Number(b.time));
+  }
+
+  // --- ОТРИСОВКА СТРОК РЕДАКТОРА С КНОПКОЙ КОРЗИНЫ СПРАВА ---
+  function renderLyricsEditorLines() {
+    sortLyricsLines();
+    linesListEl.innerHTML = "";
+    const editorWindow = editorModal.querySelector(".lyrics-modal-window");
+    const trashSrc = editorWindow ? editorWindow.getAttribute("data-trash-icon") : "";
+
+    lyricsLines.forEach((line, index) => {
+      const row = document.createElement("div");
+      row.className = "lyric-row-card";
+
+      const timeInput = document.createElement("input");
+      timeInput.type = "text";
+      timeInput.className = "lyric-time-input";
+      timeInput.value = formatDeciseconds(line.time);
+
+      timeInput.addEventListener("change", () => {
+        const val = parseFloat(timeInput.value.replace(",", "."));
+        line.time = isNaN(val) || val < 0 ? 0.0 : Math.round(val * 10) / 10;
+        serializeLyricsToForm();
+        renderLyricsEditorLines(); // Перерисовываем с автоматической сортировкой по времени
+      });
+
+      const textArea = document.createElement("textarea");
+      textArea.className = "lyric-text-edit";
+      textArea.rows = 1;
+      textArea.value = line.text;
+
+      function autoFitRowTextarea() {
+        textArea.style.height = "auto";
+        textArea.style.height = textArea.scrollHeight + "px";
+      }
+
+      textArea.addEventListener("input", () => {
+        line.text = textArea.value;
+        autoFitRowTextarea();
+        serializeLyricsToForm();
+      });
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "btn-delete-lyric-line";
+      deleteBtn.title = "Удалить строчку";
+      deleteBtn.innerHTML = `<img src="${trashSrc}" alt="Удалить">`;
+
+      deleteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        lyricsLines.splice(index, 1);
+        serializeLyricsToForm();
+        renderLyricsEditorLines();
+      });
+
+      row.appendChild(timeInput);
+      row.appendChild(textArea);
+      row.appendChild(deleteBtn);
+      linesListEl.appendChild(row);
+
+      requestAnimationFrame(autoFitRowTextarea);
+    });
+  }
+
+  // --- ОБНОВЛЕННОЕ ПЕРЕКЛЮЧЕНИЕ ИКОНОК PLAY/PAUSE БЕЗ ОШИБКИ /tracks/null ---
+  function updateStudioPlayIcons(isPlaying) {
+    const editorWindow = editorModal.querySelector(".lyrics-modal-window");
+    if (!editorWindow) return;
+
+    const playSrc = editorWindow.getAttribute("data-play-icon");
+    const pauseSrc = editorWindow.getAttribute("data-pause-icon");
+    const edIcon = document.getElementById("editor-play-icon");
+    const prIcon = document.getElementById("preview-play-icon");
+
+    if (edIcon && playSrc && pauseSrc) edIcon.src = isPlaying ? pauseSrc : playSrc;
+    if (prIcon && playSrc && pauseSrc) prIcon.src = isPlaying ? pauseSrc : playSrc;
+  }
+
+  function toggleStudioPlayback(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (!studioAudio.src || studioAudio.src === window.location.href) return;
+    if (studioAudio.paused) {
+      studioAudio.play().catch(err => console.error(err));
+    } else {
+      studioAudio.pause();
+    }
+  }
+
+
+
 
 
 });

@@ -13,11 +13,17 @@ class TracksController < ApplicationController
 
   def create
     coauthor_names = track_params[:coauthors] || []
-    clean_params = track_params.except(:coauthors)
+    clean_params = track_params.except(:coauthors, :lyrics_data_json)
 
-    # Привязываем трек к текущему пользователю по его ID
     @track = current_user.tracks.build(clean_params)
     @track.duration = 180 if @track.respond_to?(:duration)
+
+    if @track.has_lyrics && track_params[:lyrics_data_json].present?
+      parsed = JSON.parse(track_params[:lyrics_data_json]) rescue []
+      @track.lyrics_data = parsed.sort_by { |line| line["time"].to_f }
+    else
+      @track.lyrics_data = []
+    end
 
     if @track.save
       main_artist = current_user.artist || current_user.create_artist!(name: current_user.username)
@@ -45,20 +51,24 @@ class TracksController < ApplicationController
     render json: {
       likes_count: track.likes_count,
       comments_count: track.comments.count,
-      user_reaction: logged_in? ? current_user.reactions.find_by(track: track)&.kind : nil
+      user_reaction: logged_in? ? current_user.reactions.find_by(track: track)&.kind : nil,
+      has_lyrics: track.has_lyrics,
+      lyrics_synced: track.lyrics_synced,
+      lyrics_data: track.has_lyrics ? track.lyrics_data : []
     }
   end
 
   def show
     @track = Track.find(params[:id])
     unless @track.accessible_by?(current_user)
-    redirect_to root_path, alert: "Этот трек является приватным."
+     redirect_to root_path, alert: "Этот трек является приватным."
+    end
   end
 
   private
 
   def track_params
-    params.require(:track).permit(:title, :description, :cover, :audio, :visibility, coauthors: [])
+    params.require(:track).permit(:title, :description, :cover, :audio, :visibility, :has_lyrics, :lyrics_synced, :lyrics_data_json, coauthors: [])
   end
 
 
@@ -77,4 +87,3 @@ class TracksController < ApplicationController
 end
 
   
-end

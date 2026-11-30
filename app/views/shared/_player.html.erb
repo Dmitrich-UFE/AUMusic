@@ -162,6 +162,29 @@
         </div>
       </div>
 
+            <!-- РЕЖИМ 3: РАЗДЕЛ ТЕКСТА ПЕСНИ -->
+      <div class="max-lyrics-panel d-none" id="max-lyrics-view">
+        <div class="lyrics-player-header">
+          <button type="button" class="comments-header-icon-btn" id="btn-close-lyrics" title="Назад к треку">
+            <%= image_tag "return_icon.png", alt: "Назад" %>
+          </button>
+
+          <div class="lyrics-player-header-center">
+            <div class="lyrics-player-title">Текст песни</div>
+            <div class="lyrics-mode-tabs">
+              <button type="button" class="lyrics-mode-tab active" id="btn-lyrics-unsynced">Без синка</button>
+              <button type="button" class="lyrics-mode-tab" id="btn-lyrics-synced">С синком</button>
+            </div>
+          </div>
+
+          <div class="lyrics-header-spacer"></div>
+        </div>
+
+        <div class="lyrics-player-scroll" id="player-lyrics-scroll">
+          <div class="lyrics-player-list" id="player-lyrics-list"></div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -180,3 +203,16 @@
   </div>
 </div>
 
+<!-- Модальное окно опций трека (троеточие) -->
+<div class="au-confirm-overlay d-none" id="max-options-modal" data-turbo-permanent>
+  <div class="au-options-box">
+    <div class="au-options-top">
+      <button type="button" class="au-options-close-btn" id="btn-close-options-modal">
+        <%= image_tag "x-icon.png", alt: "Закрыть" %>
+      </button>
+    </div>
+    <button type="button" class="au-options-item-btn" id="btn-open-track-lyrics">
+      Показать текст песни
+    </button>
+  </div>
+</div>
