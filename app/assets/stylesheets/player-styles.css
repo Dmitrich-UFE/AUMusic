@@ -1082,7 +1082,7 @@ content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-5
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 10px;
+  padding: 24px;
   scrollbar-width: thin;
   scrollbar-color: #203040 transparent;
 }
@@ -1099,7 +1099,7 @@ content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-5
 .player-lyric-line.synced-mode {
   width: 84%;
   font-family: 'Merriweather', serif;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.45;
   color: #808080;
@@ -1122,7 +1122,7 @@ content: ''; position: absolute; right: -6px; top: 50%; transform: translateY(-5
 .player-lyric-line.plain-mode {
   width: 90%;
   font-family: 'Merriweather', serif;
-  font-size: 18px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.45;
   color: #FFFFFF;
